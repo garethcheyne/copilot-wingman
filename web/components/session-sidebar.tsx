@@ -47,7 +47,7 @@ function SessionSidebarBody({ onItemSelect }: { onItemSelect?: () => void }) {
 
       {/* Header — pt-safe paints the brand area under the Dynamic Island
           so the sidebar reads as native top chrome on standalone iPhones. */}
-      <div className="px-4 pb-4 pt-[max(env(safe-area-inset-top),1.25rem)]">
+      <div className="px-4 pb-4 pt-[max(var(--app-safe-top,env(safe-area-inset-top)),1.25rem)]">
         <div className="flex items-center gap-3">
           <Image
             src="/wingman-ai.png"
@@ -174,7 +174,7 @@ function SessionSidebarBody({ onItemSelect }: { onItemSelect?: () => void }) {
       <div className="rail-divider mx-3" />
 
       {/* Footer — live status. pb-safe keeps the sign-out button clear of
-          the iOS home indicator now that ElectricBorder no longer pads the
+          the iOS home indicator now that the app frame no longer pads the
           bottom of the inner shell. */}
       <div className="px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
         <div className="flex items-center justify-between px-2 py-2 rounded-md bg-card/50 border border-border/50">

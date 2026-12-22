@@ -407,7 +407,7 @@ export default function ChatPage() {
       {/* Header — defensive safe-area padding so the Dynamic Island / iOS
           status bar never eats the title or model picker even when running in
           a regular Safari tab (outside the installed PWA shell). */}
-      <header className="pt-[max(calc(env(safe-area-inset-top)+1.125rem),2rem)] border-b border-border/70 flex items-center px-3 sm:px-6 shrink-0 justify-between gap-2 bg-background/70 backdrop-blur-xl relative z-10 min-h-14">
+      <header className="pt-[max(calc(var(--app-safe-top,env(safe-area-inset-top))+1.125rem),2rem)] border-b border-border/70 flex items-center px-3 sm:px-6 shrink-0 justify-between gap-2 bg-background relative z-10 min-h-14">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <MobileNavTrigger label="Open chat history" />
           <div className="flex items-center gap-2 min-w-0">
@@ -472,7 +472,7 @@ export default function ChatPage() {
       </header>
 
       {/* Messages area */}
-      <div ref={scrollContainerRef} className="flex-1 overflow-auto scroll-sleek relative">
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto overflow-x-hidden scroll-sleek relative">
         {messages.length === 0 ? (
           <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center justify-center min-h-full gap-6 sm:gap-8">
             {/* Floating gradient orb */}

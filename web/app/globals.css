@@ -141,7 +141,7 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    @apply font-sans bg-background;
   }
 
   /* PWA scroll-lock + touch/selection reset live in pwa-safezone/css
@@ -162,9 +162,11 @@
 }
 
 /* Safe-area utilities for components that need to add the inset on top
-   of their own padding (chat input bar, mobile drawers, etc.). */
+   of their own padding (chat input bar, mobile drawers, etc.).
+   --app-safe-top is the top inset still to pad inside the app frame: the
+   frame sets it to 0 while its warning banner already covers the status bar. */
 @utility pt-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--app-safe-top, env(safe-area-inset-top));
 }
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
@@ -435,84 +437,22 @@
   background: hsl(220 13% 24%);
 }
 
-/* ── Electric animated border ── */
-@property --electric-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes electric-spin {
-  to { --electric-angle: 360deg; }
-}
-
-.electric-border {
-  --electric-speed: 3s;
-  /* Pinned to the viewport's literal hardware edges.
-     CRITICAL: drive the size with width/height (100vw/100lvh) instead of
-     `bottom: 0`/`right: 0`. The diagnostic matrix confirmed that on iOS
-     PWA the `bottom: 0` anchor lands at innerHeight (the SMALL viewport
-     that excludes the home-indicator zone) — even though display-mode is
-     standalone and env(safe-area-inset-bottom) is being reported. Using
-     100lvh (largest viewport) sizes the element to the FULL device screen,
-     so the ribbon reaches the home-indicator edge. 100vw/100lvw work the
-     same way for the width axis. */
+/* ── App frame ──
+   Full-screen shell for the app and admin pages. Anchored top/left and sized
+   with viewport units, never bottom/right: in an installed iOS PWA a fixed
+   box's bottom:0 stops above the home indicator. In a browser tab, 100dvh
+   follows Safari's toolbars so the bottom bar stays visible; installed, the
+   large viewport (100lvh) is the whole screen. html and body share the app
+   background, so if iOS ever reports a short viewport the gap is invisible. */
+.app-frame {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100lvh;
-  border-radius: 12px;
-  background: conic-gradient(
-    from var(--electric-angle),
-    hsl(264 80% 60%),
-    hsl(200 100% 60%),
-    hsl(160 95% 55%),
-    hsl(264 80% 60%),
-    hsl(320 90% 60%),
-    hsl(264 80% 60%)
-  );
-  animation: electric-spin var(--electric-speed) linear infinite;
-  box-shadow:
-    0 0 15px -3px hsl(264 80% 55% / 0.5),
-    0 0 30px -5px hsl(200 100% 55% / 0.3);
+  height: 100dvh;
 }
-
-/* On touch devices the screen has rounded hardware corners. We want the
-   glowing frame to hug the curve, not over-curve inward. iPhone hardware
-   corner radius is ~47–55px depending on model (Pro/Max bigger). The
-   previous formula used env(safe-area-inset-top) as a proxy, but on
-   Dynamic-Island iPhones that value is ~59px — too big — which left
-   visible gaps at the bottom corners where the device curves in tighter
-   than the ribbon does. Using 47px hugs non-Pro and Pro models cleanly;
-   Pro Max may show a hair-thin gap that the eye doesn't register. */
-@media (pointer: coarse) and (max-width: 540px) {
-  .electric-border {
-    border-radius: 47px;
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .app-frame {
+    height: 100lvh;
   }
-}
-@media (display-mode: standalone) and (max-width: 540px) {
-  .electric-border {
-    border-radius: 47px;
-  }
-}
-
-/* Danger state — expired / disconnected */
-.electric-border.electric-danger {
-  background: conic-gradient(
-    from var(--electric-angle),
-    hsl(0 85% 55%),
-    hsl(25 95% 55%),
-    hsl(0 85% 55%),
-    hsl(345 80% 50%),
-    hsl(15 90% 55%),
-    hsl(0 85% 55%)
-  );
-  box-shadow:
-    0 0 15px -3px hsl(0 85% 55% / 0.5),
-    0 0 30px -5px hsl(25 95% 55% / 0.3);
-}
-
-.electric-border > * {
-  border-radius: 10px;
 }

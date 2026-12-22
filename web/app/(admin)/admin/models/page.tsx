@@ -259,7 +259,7 @@ export default function ModelsPage() {
       ) : (
         <>
           <Tabs defaultValue="powerful">
-            <TabsList className="bg-card/60 backdrop-blur-md border border-border/70 p-1 h-auto">
+            <TabsList className="bg-card/60 backdrop-blur-md border border-border/70 p-1 h-auto max-w-full flex-wrap justify-start">
               <TabsTrigger value="powerful" className="font-mono text-[10px] tracking-widest uppercase data-[state=active]:bg-copilot-purple/15 data-[state=active]:text-copilot-purple">
                 <Sparkles className="w-3 h-3 mr-1.5" />
                 Powerful · {powerful.length}

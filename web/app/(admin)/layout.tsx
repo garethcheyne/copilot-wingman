@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { AuthGate } from "@/components/auth-gate";
 import { ConnectionProvider } from "@/components/connection-provider";
-import { ElectricBorder } from "@/components/electric-border";
+import { AppFrame } from "@/components/app-frame";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   MobileNavProvider,
@@ -289,7 +289,7 @@ function AdminMobileTopBar() {
     .sort((a, b) => b.href.length - a.href.length);
   const active = exact ?? matches[0];
   return (
-    <header className="lg:hidden pt-safe flex items-center gap-3 min-h-14 px-4 border-b border-border/70 bg-background/70 backdrop-blur-xl shrink-0">
+    <header className="lg:hidden pt-safe flex items-center gap-3 min-h-14 px-4 border-b border-border/70 bg-background shrink-0">
       <MobileNavTrigger label="Open admin navigation" />
       <div className="flex items-center gap-2 min-w-0">
         <Image
@@ -313,7 +313,7 @@ function AdminMobileTopBar() {
 function AdminShell({ children }: { children: React.ReactNode }) {
   const { open, setOpen } = useMobileNav();
   return (
-    <ElectricBorder>
+    <AppFrame>
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-60 border-r border-border bg-sidebar/60 backdrop-blur-xl flex-col relative">
         <AdminNavBody />
@@ -333,12 +333,12 @@ function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <AdminMobileTopBar />
         <main className="flex-1 overflow-auto scroll-sleek">
-          <div className="px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-6xl">
+          <div className="px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-w-6xl">
             {children}
           </div>
         </main>
       </div>
-    </ElectricBorder>
+    </AppFrame>
   );
 }
 

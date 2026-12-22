@@ -58,6 +58,9 @@ interface ConnectionData {
   };
 }
 
+/** Premium requests can be fractional (model multipliers); show at most one decimal. */
+const formatCount = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+
 export default function AdminDashboard() {
   const [account, setAccount] = useState<AccountData | null>(null);
   const [connection, setConnection] = useState<ConnectionData | null>(null);
@@ -229,9 +232,9 @@ export default function AdminDashboard() {
             ) : premiumQuota ? (
               <>
                 <p className="font-display font-bold text-4xl leading-none">
-                  {premiumUsed}
+                  {premiumUsed != null ? formatCount(premiumUsed) : null}
                   <span className="font-mono text-base text-muted-foreground tracking-wider ml-1">
-                    / {premiumQuota.entitlement}
+                    / {formatCount(premiumQuota.entitlement)}
                   </span>
                 </p>
                 <p className="font-mono text-[10px] tracking-wider text-muted-foreground mt-2 uppercase">
@@ -382,10 +385,10 @@ function QuotaBar({
           {label}
         </span>
         <span className="font-mono text-[10px] text-muted-foreground tracking-wider">
-          {used} / {quota.entitlement}
+          {formatCount(used)} / {formatCount(quota.entitlement)}
           {isOver && (
             <span className="text-orange-400 ml-1.5">
-              +{Math.abs(quota.quota_remaining)} over
+              +{formatCount(Math.abs(quota.quota_remaining))} over
             </span>
           )}
         </span>
