@@ -31,7 +31,11 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    // No statusBarStyle on purpose. "black-translucent" puts the page under
+    // the status bar: since iOS 26.1 iOS blurs that band, and installed web
+    // apps get a web view one status bar short, leaving a gap above the home
+    // indicator that no CSS can fill. Without the tag iOS lays the app out
+    // below the status bar and colours the bar to match the page.
     title: "Wingman",
   },
   formatDetection: { telephone: false },
