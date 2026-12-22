@@ -54,6 +54,9 @@ export default function ChatPage() {
   const [selectedModel, setSelectedModel] = useState<string>("gpt-4o");
   const [showModelPicker, setShowModelPicker] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  // The composer is one line until it is in use (focused, or holding text
+  // or images), then grows to two rows: the message above, actions below.
+  const [composerFocused, setComposerFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const modelPickerRef = useRef<HTMLDivElement>(null);
   // Tracks the in-flight chat stream so it can be cancelled on unmount or
@@ -404,10 +407,9 @@ export default function ChatPage() {
 
   return (
     <div className="flex flex-col h-full relative">
-      {/* Header — defensive safe-area padding so the Dynamic Island / iOS
-          status bar never eats the title or model picker even when running in
-          a regular Safari tab (outside the installed PWA shell). */}
-      <header className="pt-[max(calc(var(--app-safe-top,env(safe-area-inset-top))+1.125rem),2rem)] border-b border-border/70 flex items-center px-3 sm:px-6 shrink-0 justify-between gap-2 bg-background relative z-10 min-h-14">
+      {/* Header — pads the top safe-area inset, if any (the app no longer runs
+          under the iOS status bar, so this is usually 0). */}
+      <header className="pt-[var(--app-safe-top,env(safe-area-inset-top))] border-b border-border/70 flex items-center px-3 sm:px-6 shrink-0 justify-between gap-2 bg-background relative z-10 min-h-14">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <MobileNavTrigger label="Open chat history" />
           <div className="flex items-center gap-2 min-w-0">
@@ -655,45 +657,23 @@ export default function ChatPage() {
         )}
       </div>
 
-      {/* Input area — bottom padding takes the max of: the design minimum
-          (0.75rem), the OS-reported safe-area inset, and the measured
-          home-indicator zone (100lvh − 100svh). The third arg is the
-          fallback for iOS contexts where env(safe-area-inset-bottom)
-          under-reports — pwa-safezone documents this exact failure mode. */}
-      <div className="border-t border-border/70 p-3 sm:p-4 shrink-0 bg-background/40 backdrop-blur-md relative z-10 pb-[max(0.75rem,var(--sz-safe-bottom),calc(100lvh-100svh))]">
+      {/* Composer — a floating panel below the conversation (the history ends
+          above it, never behind it). One line while idle: attach, message,
+          send. In use (focused, or holding text or images) it becomes two
+          rows: the message above, the actions below. Its gap from the bottom
+          edge is the home-indicator inset with a floor, since installed iOS
+          web apps can report that inset as 0. */}
+      <div className="shrink-0 px-3 sm:px-6 pt-2 pb-[max(env(safe-area-inset-bottom),1.25rem)] bg-background relative z-10">
         <div className="max-w-3xl mx-auto">
-          {/* Image preview strip */}
-          {attachedImages.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-2 px-1">
-              {attachedImages.map((src, i) => (
-                <div key={i} className="relative group/img">
-                  <img
-                    src={src}
-                    alt={`Upload ${i + 1}`}
-                    className="w-16 h-16 rounded-lg border border-border/70 object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(i)}
-                    title="Remove image"
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
           <div
-            className="relative group"
+            className="relative rounded-[1.75rem] border border-white/10 bg-card shadow-[0_10px_40px_-8px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.06)] transition-colors focus-within:border-primary/40"
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
+            onFocus={() => setComposerFocused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setComposerFocused(false);
+            }}
           >
-            {/* subtle focus ring — only visible on focus */}
-            <div
-              aria-hidden
-              className="absolute -inset-px rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none ring-1 ring-primary/30"
-            />
             <input
               ref={fileInputRef}
               type="file"
@@ -706,56 +686,93 @@ export default function ChatPage() {
                 e.target.value = "";
               }}
             />
-            <Textarea
-              ref={textareaRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              onPaste={handlePaste}
-              placeholder={attachedImages.length > 0 ? "Add a message about the image(s)..." : "Ask Wingman anything..."}
-              className="relative min-h-13 max-h-50 pr-24 pl-4 resize-none bg-card/80 backdrop-blur-md border-border/70 focus-visible:ring-primary/40 focus-visible:border-primary/40 rounded-xl"
-              rows={1}
-              disabled={isLoading}
-            />
-            <div className="absolute right-2 bottom-2 flex items-center gap-1 z-10">
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isLoading || isProcessingFile || attachedImages.length >= 10}
-                className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
-                title="Attach image or PDF"
-              >
-                {isProcessingFile ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <ImagePlus className="w-4 h-4" />
-                )}
-              </Button>
-              <Button
-                type="button"
-                size="icon"
-                onClick={() => (isLoading ? stopGenerating() : sendMessage())}
-                disabled={!isLoading && !input.trim() && attachedImages.length === 0}
-                aria-label={isLoading ? "Stop generating" : "Send message"}
-                className="h-9 w-9 rounded-lg bg-copilot-gradient hover:opacity-90 text-white border-0 disabled:opacity-40"
-              >
-                {isLoading ? (
-                  <Square className="w-3.5 h-3.5 fill-current" />
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </Button>
-            </div>
-          </div>
-          <div className="flex items-center justify-between mt-2.5 px-1">
-            <p className="font-mono text-[9px] tracking-wider text-muted-foreground/60 uppercase">
-              Enter to send &middot; Paste or drop images/PDFs
-            </p>
-            <p className="font-mono text-[9px] tracking-wider text-muted-foreground/60 uppercase">
-              Copilot proxy
-            </p>
+
+            {/* Image preview strip */}
+            {attachedImages.length > 0 && (
+              <div className="flex flex-wrap gap-2 px-4 pt-3">
+                {attachedImages.map((src, i) => (
+                  <div key={i} className="relative group/img">
+                    <img
+                      src={src}
+                      alt={`Upload ${i + 1}`}
+                      className="w-14 h-14 rounded-xl border border-white/10 object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(i)}
+                      title="Remove image"
+                      aria-label={`Remove image ${i + 1}`}
+                      className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center sm:opacity-0 sm:group-hover/img:opacity-100 transition-opacity"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {(() => {
+              const expanded = composerFocused || input.length > 0 || attachedImages.length > 0;
+              return (
+                <div
+                  className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-2 p-2 ${
+                    expanded
+                      ? "[grid-template-areas:'text_text_text'_'attach_hint_send']"
+                      : "[grid-template-areas:'attach_text_send']"
+                  }`}
+                >
+                  <Textarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    onPaste={handlePaste}
+                    placeholder={attachedImages.length > 0 ? "Add a message about the image(s)..." : "Ask Wingman anything..."}
+                    aria-label="Message"
+                    className={`[grid-area:text] resize-none border-0 bg-transparent dark:bg-transparent shadow-none text-base sm:text-[15px] focus-visible:ring-0 focus-visible:border-0 ${
+                      expanded ? "min-h-11 max-h-50 px-3 pt-1.5 pb-2" : "min-h-9 max-h-9 px-1 py-1.5 overflow-hidden"
+                    }`}
+                    rows={1}
+                    disabled={isLoading}
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isLoading || isProcessingFile || attachedImages.length >= 10}
+                    className="[grid-area:attach] h-9 w-9 rounded-full bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-foreground"
+                    title="Attach image or PDF"
+                    aria-label="Attach image or PDF"
+                  >
+                    {isProcessingFile ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <ImagePlus className="w-4 h-4" />
+                    )}
+                  </Button>
+                  {expanded && (
+                    <p className="[grid-area:hint] self-center hidden sm:block truncate font-mono text-[9px] tracking-wider text-muted-foreground/60 uppercase">
+                      Enter to send &middot; Shift+Enter for a new line &middot; Paste or drop images/PDFs
+                    </p>
+                  )}
+                  <Button
+                    type="button"
+                    size="icon"
+                    onClick={() => (isLoading ? stopGenerating() : sendMessage())}
+                    disabled={!isLoading && !input.trim() && attachedImages.length === 0}
+                    aria-label={isLoading ? "Stop generating" : "Send message"}
+                    className="[grid-area:send] h-9 w-9 rounded-full bg-copilot-gradient hover:opacity-90 text-white border-0 shadow-[0_4px_14px_-2px_hsl(258_90%_60%/0.6)] disabled:opacity-40 disabled:shadow-none"
+                  >
+                    {isLoading ? (
+                      <Square className="w-3.5 h-3.5 fill-current" />
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )}
+                  </Button>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </div>
