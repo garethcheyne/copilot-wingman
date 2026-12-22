@@ -438,21 +438,16 @@
 }
 
 /* ── App frame ──
-   Full-screen shell for the app and admin pages. Anchored top/left and sized
-   with viewport units, never bottom/right: in an installed iOS PWA a fixed
-   box's bottom:0 stops above the home indicator. In a browser tab, 100dvh
-   follows Safari's toolbars so the bottom bar stays visible; installed, the
-   large viewport (100lvh) is the whole screen. html and body share the app
-   background, so if iOS ever reports a short viewport the gap is invisible. */
+   Full-screen shell for the app and admin pages. Its height is the measured
+   visible height (--app-height, set from window.innerHeight by AppFrame), so
+   it matches what is on screen in a browser tab and in the installed iOS app
+   alike; viewport units disagree with the real web view on some iOS
+   versions. 100dvh is the fallback until the script runs. html and body share
+   the app background, so any mismatch never shows as a coloured band. */
 .app-frame {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100dvh;
-}
-@media (display-mode: standalone), (display-mode: fullscreen) {
-  .app-frame {
-    height: 100lvh;
-  }
+  width: 100%;
+  height: var(--app-height, 100dvh);
 }

@@ -24,7 +24,7 @@ services:
       dockerfile: Dockerfile
       args:
         - NEXT_PUBLIC_PROXY_URL=${NEXT_PUBLIC_PROXY_URL:-http://localhost:3200}
-        - APP_VERSION=${APP_VERSION:-2026.12.22.2156}   # keep in sync with VERSION
+        - APP_VERSION=${APP_VERSION:-2026.12.22.2204}   # keep in sync with VERSION
         - OS_PATCHES=${OS_PATCHES:-none}
     container_name: wingman-web
     # Loopback by default. Behind a reverse proxy on another machine set
@@ -45,7 +45,7 @@ services:
       context: ./proxy
       dockerfile: Dockerfile
       args:
-        - APP_VERSION=${APP_VERSION:-2026.12.22.2156}
+        - APP_VERSION=${APP_VERSION:-2026.12.22.2204}
         - OS_PATCHES=${OS_PATCHES:-none}
     container_name: wingman-proxy
     ports:
