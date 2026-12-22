@@ -28,35 +28,50 @@ interface ReleaseInfo {
   body: string;
 }
 
-// Cache latest release for 5 minutes
+// Cache the latest version for 5 minutes
 let releaseCache: { data: ReleaseInfo | null; fetchedAt: number } = { data: null, fetchedAt: 0 };
 const CACHE_TTL = 5 * 60 * 1000;
 
+/**
+ * The latest version is the VERSION file on main: that is what
+ * upgradeWingman.sh deploys (there are no release builds). The commit that
+ * last changed VERSION supplies the date, link and notes.
+ */
 async function fetchLatestRelease(): Promise<ReleaseInfo | null> {
   const now = Date.now();
-  if (releaseCache.data && now - releaseCache.fetchedAt < CACHE_TTL) {
+  if (now - releaseCache.fetchedAt < CACHE_TTL) {
     return releaseCache.data;
   }
 
+  const headers = { 'Accept': 'application/vnd.github+json', 'User-Agent': 'Wingman/' + VERSION };
   try {
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
-      headers: { 'Accept': 'application/vnd.github+json', 'User-Agent': 'Wingman/' + VERSION },
-    });
-
-    if (!res.ok) {
-      // No releases yet or rate limited
+    const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/VERSION`, { headers });
+    const tag = res.ok ? (await res.text()).trim() : '';
+    if (!/^\d+(\.\d+)+$/.test(tag)) {
+      // Not reachable, rate limited, or not a version
       releaseCache = { data: null, fetchedAt: now };
       return null;
     }
 
-    const data = await res.json();
     const release: ReleaseInfo = {
-      tag: data.tag_name?.replace(/^v/, '') ?? '',
-      name: data.name ?? '',
-      published_at: data.published_at ?? '',
-      html_url: data.html_url ?? '',
-      body: data.body ?? '',
+      tag,
+      name: '',
+      published_at: '',
+      html_url: `https://github.com/${GITHUB_REPO}/commits/main`,
+      body: '',
     };
+    const commits = await fetch(
+      `https://api.github.com/repos/${GITHUB_REPO}/commits?sha=main&path=VERSION&per_page=1`,
+      { headers },
+    ).catch(() => null);
+    if (commits?.ok) {
+      const [commit] = await commits.json();
+      if (commit) {
+        release.published_at = commit.commit?.committer?.date ?? '';
+        release.html_url = commit.html_url ?? release.html_url;
+        release.body = commit.commit?.message ?? '';
+      }
+    }
     releaseCache = { data: release, fetchedAt: now };
     return release;
   } catch {

@@ -185,16 +185,18 @@ export default function SystemPage() {
                       </span>
                     )}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Released {new Date(info.latest.published_at).toLocaleDateString()}
-                  </p>
+                  {info.latest.published_at && (
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Released {new Date(info.latest.published_at).toLocaleDateString()}
+                    </p>
+                  )}
                 </div>
                 <a
                   href={info.latest.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="View release on GitHub"
-                  title="View release on GitHub"
+                  aria-label="View on GitHub"
+                  title="View on GitHub"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ExternalLink className="w-4 h-4" />
