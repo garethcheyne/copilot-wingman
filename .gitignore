@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+proxy/dist/
+web/.next/
+web/out/
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.bak*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Docker volumes
+postgres-data/
+redis-data/
+
+# Misc
+*.log
+npm-debug.log*
+
+# Tool caches
+.fallow/
+.playwright-mcp/
+
+# Removed — no longer in repo
+resources/
+
+# Local DB dumps written by upgradeWingman.sh
+backups/
+
+# Personal editor settings and local logs
+.vscode/
+*.log
+web/devout.txt
+web/output.txt

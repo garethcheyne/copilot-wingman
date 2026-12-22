@@ -1,0 +1,48 @@
+{
+  "name": "wingman-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack --port 3410",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "better-auth": "^1.7.31",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "highlight.js": "^11.13.0",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "next-themes": "^0.4.6",
+    "pdfjs-dist": "^6.5.438",
+    "pwa-safezone": "^0.1.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-day-picker": "^10.0.3",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
